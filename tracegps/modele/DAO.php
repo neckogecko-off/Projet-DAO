@@ -326,14 +326,14 @@ class DAO
     //Fournit la collection des points de la trace indentifiée avec $idTrace
     //$idTrace : Parametre qui permet d'identifier la trace demandée
     public function getLesPointsDeTrace($idTrace)
-    {
-
+    { //Préparation de la requête 
         $sql = 'SELECT * FROM tracegps_points WHERE idTrace = :id_saisi';
 
         $req = $this->cnx->prepare($sql);
-
+        //Sécurisation de la saisie
         $req->bindValue(':id_saisi', $idTrace, PDO::PARAM_INT);
-        $req->execute();
+
+        $req->execute(); //éxecution de la requête 
 
         $lesPointsDeTrace = array();
         $uneLigne = $req->fetch(PDO::FETCH_OBJ);

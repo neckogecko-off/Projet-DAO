@@ -18,36 +18,48 @@
 ?>
 <!DOCTYPE html>
 <html>
+
 <head>
 	<meta charset="utf-8">
 	<title>Test de la classe DAO</title>
-	<style type="text/css">body {font-family: Arial, Helvetica, sans-serif; font-size: small;}</style>
+	<style type="text/css">
+		body {
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: small;
+		}
+	</style>
 </head>
+
 <body>
 
-<?php
-// connexion du serveur web à la base MySQL
-include_once ('DAO.php');
-$dao = new DAO();
+	<?php
+	// connexion du serveur web à la base MySQL
+	include_once('DAO.php');
+	$dao = new DAO();
+
+	// test de la méthode getLesPointsDeTrace ----------------------------------------------------------
+	// modifié par Typhaine Guiheux le 08/12/2026
+	echo "<h3>Test de getLesPointsDeTrace : </h3>";
+	$lesPoints = $dao->getLesPointsDeTrace(1);
+	$nbPoints = sizeof($lesPoints);
+	echo "<p>Nombre de points de la trace 1 : " . $nbPoints . "</p>";
+	// affichage des points 
+	foreach ($lesPoints as $unPoint) {
+		echo ($unPoint->toString());
+		echo ('<br>');
+	}
 
 
 
-echo "<h3>Test de existeAdrMailUtilisateur : </h3>"; 
-if ($dao->existeAdrMailUtilisateur("admin@gmail.com")) $existe = "oui"; else $existe = "non"; 
-echo "<p>Existence de l'utilisateur 'admin@gmail.com' : <b>" . $existe . "</b><br>"; 
-if ($dao->existeAdrMailUtilisateur("delasalle.sio.eleves@gmail.com")) $existe = "oui"; else $existe = "non"; 
-echo "Existence de l'utilisateur 'delasalle.sio.eleves@gmail.com' : <b>" . $existe . "</b></br>";
 
 
 
 
 
-
-
-
-// ferme la connexion à MySQL :
-unset($dao);
-?>
+	// ferme la connexion à MySQL :
+	unset($dao);
+	?>
 
 </body>
+
 </html>
