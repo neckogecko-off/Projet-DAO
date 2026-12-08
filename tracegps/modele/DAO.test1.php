@@ -37,17 +37,14 @@
 	include_once('DAO.php');
 	$dao = new DAO();
 
-	// test de la méthode getLesPointsDeTrace ----------------------------------------------------------
-	// modifié par Typhaine Guiheux le 08/12/2026
-	echo "<h3>Test de getLesPointsDeTrace : </h3>";
-	$lesPoints = $dao->getLesPointsDeTrace(1);
-	$nbPoints = sizeof($lesPoints);
-	echo "<p>Nombre de points de la trace 1 : " . $nbPoints . "</p>";
-	// affichage des points 
-	foreach ($lesPoints as $unPoint) {
-		echo ($unPoint->toString());
-		echo ('<br>');
-	}
+	// test de la méthode existeAdrMailUtilisateur ----------------------------------------------------------
+	// modifié par Quentin Pleven le 08/12/2026
+	echo "<h3>Test de existeAdrMailUtilisateur : </h3>"; 
+	if ($dao->existeAdrMailUtilisateur("admin@gmail.com")) $existe = "oui"; else $existe = "non"; 
+	echo "<p>Existence de l'utilisateur 'admin@gmail.com' : <b>" . $existe . "</b><br>"; 
+	if ($dao->existeAdrMailUtilisateur("delasalle.sio.eleves@gmail.com")) $existe = "oui"; else $existe = "non"; 
+	echo "Existence de l'utilisateur 'delasalle.sio.eleves@gmail.com' : <b>" . $existe . "</b></br>";
+
 
 
 
