@@ -308,7 +308,8 @@ class DAO
         return $nbReponses > 0;
     }
 
-    public function getLesUtilisateursAutorisant(int $idUtilisateur) {
+    public function getLesUtilisateursAutorisant(int $idUtilisateur)
+    {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorisant from tracegps_autorisations where idAutorise = :idUtilisateur)";
         $txt_req .= " order by pseudo";
@@ -337,7 +338,8 @@ class DAO
         return $lesUtilisateurs;
     }
 
-    public function getLesUtilisateursAutorises(int $idUtilisateur) {
+    public function getLesUtilisateursAutorises(int $idUtilisateur)
+    {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorise from tracegps_autorisations where idAutorisant = :idUtilisateur)";
         $txt_req .= " order by pseudo";
@@ -366,7 +368,8 @@ class DAO
         return $lesUtilisateurs;
     }
 
-    public function autoriseAConsulter(int $idAutorisant, int $idAutorise) {
+    public function autoriseAConsulter(int $idAutorisant, int $idAutorise)
+    {
         $txt_req = "Select count(*) from tracegps_autorisations where idAutorisant = :idAutorisant and idAutorise = :idAutorise";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
@@ -377,7 +380,8 @@ class DAO
         return $nbReponses > 0;
     }
 
-    public function creerUneAutorisation(int $idAutorisant, int $idAutorise) {
+    public function creerUneAutorisation(int $idAutorisant, int $idAutorise)
+    {
         if ($this->autoriseAConsulter($idAutorisant, $idAutorise)) {
             return false;
         }
@@ -391,7 +395,8 @@ class DAO
     }
 
 
-    public function supprimerUneAutorisation(int $idAutorisant, int $idAutorise) {
+    public function supprimerUneAutorisation(int $idAutorisant, int $idAutorise)
+    {
         if (! $this->autoriseAConsulter($idAutorisant, $idAutorise)) {
             return false;
         }
@@ -516,6 +521,39 @@ class DAO
             $uneLigne = $req->fetch(PDO::FETCH_OBJ);
         }
         $req->closeCursor();
+        return $lesTraces;
+    }
+
+    public function getLesTraces($idUtilisateur)
+    {
+        //Préparation de la requête 
+        $sql = 'SELECT * FROM tracegps_traces WHERE idUtilisateur = :id_saisi';
+
+        $req = $this->cnx->prepare($sql);
+        //Sécurisation de la saisie
+        $req->bindValue(':id_saisi', $idUtilisateur, PDO::PARAM_INT);
+
+        $req->execute(); //éxecution de la requête 
+
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+
+        $lesTraces = array();
+        while ($uneLigne) {
+            $uneTrace = new Trace(
+                $uneLigne->id,
+                $uneLigne->dateDebut,
+                $uneLigne->dateFin,
+                $uneLigne->terminee,
+                $uneLigne->idUtilisateur
+            );
+
+            $lesPointsDeTrace = self::getLesPointsDeTrace($uneTrace->getId());
+            $uneTrace->setLesPointsDeTrace($lesPointsDeTrace);
+            $lesTraces[] = $uneTrace;
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+
         return $lesTraces;
     }
 } // fin de la classe DAO
