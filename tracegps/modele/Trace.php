@@ -141,7 +141,13 @@ public function getDureeEnSecondes() {
     }
     else {
         $dateHeureDebut = strtotime($this->getDateHeureDebut());
+        if ($this->getDateHeureFin() !== null) {
         $dateHeureFin = strtotime($this->getDateHeureFin());
+        }
+        else {
+            $dateHeureFin = time();
+        }
+
         $duree =  $dateHeureFin - $dateHeureDebut;
         return $duree;
     }
