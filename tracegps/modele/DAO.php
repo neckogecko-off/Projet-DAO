@@ -337,7 +337,14 @@ class DAO
         return $lesUtilisateurs;
     }
 
-    public function getLesUtilisateursAutorises(int $idUtilisateur) {
+   
+
+
+    // --------------------------------------------------------------------------------------
+    // début de la zone attribuée au développeur 2
+    // --------------------------------------------------------------------------------------
+
+     public function getLesUtilisateursAutorises(int $idUtilisateur) {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorise from tracegps_autorisations where idAutorisant = :idUtilisateur)";
         $txt_req .= " order by pseudo";
@@ -403,13 +410,6 @@ class DAO
         $req->closeCursor();
         return $resultat;
     }
-
-
-    // --------------------------------------------------------------------------------------
-    // début de la zone attribuée au développeur 2
-    // --------------------------------------------------------------------------------------
-
-
 
 
     // --------------------------------------------------------------------------------------
