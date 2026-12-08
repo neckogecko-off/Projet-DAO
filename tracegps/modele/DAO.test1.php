@@ -80,6 +80,16 @@
 	echo "<p>L'utilisateur 3 autorise l'utilisateur 2 : <b>" . $autorise . "</b><br>";
 
 
+	// modifié par Quentin Pleven le 08/12/2026
+	echo "<h3>Test de creerUneAutorisation : </h3>";
+	if ($dao->creerUneAutorisation(2, 1)) $ok = "oui"; else $ok = "non";
+	echo "<p>La création de l'autorisation de l'utilisateur 2 vers l'utilisateur 1 a réussi : <b>" . $ok .
+	"</b><br>";
+	// la même autorisation ne peut pas être enregistrée 2 fois
+	if ($dao->creerUneAutorisation(2, 1)) $ok = "oui"; else $ok = "non";
+	echo "<p>La création de l'autorisation de l'utilisateur 2 vers l'utilisateur 1 a réussi : <b>" . $ok .
+	"</b><br>";
+
 	// ferme la connexion à MySQL :
 	unset($dao);
 	?>

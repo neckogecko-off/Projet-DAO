@@ -377,6 +377,18 @@ class DAO
         return $nbReponses > 0;
     }
 
+    public function creerUneAutorisation(int $idAutorisant, int $idAutorise) {
+        if ($this->autoriseAConsulter($idAutorisant, $idAutorise)) {
+            return false;
+        }
+        $txt_req = "insert into tracegps_autorisations (idAutorisant, idAutorise) values (:idAutorisant, :idAutorise)";
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
+        $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        $resultat = $req->execute();
+        $req->closeCursor();
+        return $resultat;
+    }
 
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 2
