@@ -67,6 +67,17 @@
 		echo "<p>La trace 100 n'existe pas !</p>";
 	}
 
+	// test de la méthode getToutesLesTraces ----------------------------------------------------------
+	// modifié par Typhaine Guiheux le 08/12/2026
+	echo "<h3>Test de getToutesLesTraces : </h3>";
+	$lesTraces = $dao->getToutesLesTraces();
+	$nbReponses = sizeof($lesTraces);
+	echo "<p>Nombre de traces : " . $nbReponses . "</p>";
+	// affichage des traces 
+	foreach ($lesTraces as $uneTrace) {
+		echo ($uneTrace->toString());
+		echo ('<br>');
+	}
 
 
 
