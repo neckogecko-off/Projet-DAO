@@ -72,6 +72,14 @@
 	}
 
 
+	// modifié par Quentin Pleven le 08/12/2026
+	echo "<h3>Test de autoriseAConsulter : </h3>";
+	if ($dao->autoriseAConsulter(2, 3)) $autorise = "oui"; else $autorise = "non";
+	echo "<p>L'utilisateur 2 autorise l'utilisateur 3 : <b>" . $autorise . "</b><br>";
+	if ($dao->autoriseAConsulter(3, 2)) $autorise = "oui"; else $autorise = "non";
+	echo "<p>L'utilisateur 3 autorise l'utilisateur 2 : <b>" . $autorise . "</b><br>";
+
+
 	// ferme la connexion à MySQL :
 	unset($dao);
 	?>
