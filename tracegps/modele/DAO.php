@@ -451,6 +451,8 @@ class DAO
         return $lesPointsDeTrace;
     }
 
+    //Fournit la traces indentifiée avec $idTrace
+    //$idTrace : Parametre qui permet d'identifier la trace demandée
     public function getUneTrace($idTrace)
     { //Préparation de la requête 
         $sql = 'SELECT * FROM tracegps_traces WHERE id = :id_saisi';
@@ -486,8 +488,36 @@ class DAO
     // début de la zone attribuée au développeur 4
     // --------------------------------------------------------------------------------------
 
+    //Fournit toutes les traces 
+    public function getToutesLesTraces()
+    {
+        //Préparation de la requête 
+        $sql = 'SELECT * FROM tracegps_traces';
 
+        $req = $this->cnx->prepare($sql);
 
+        $req->execute(); //éxecution de la requête 
+
+        $lesTraces = array();
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        while ($uneLigne) {
+
+            $uneTrace = new Trace(
+                $uneLigne->id,
+                $uneLigne->dateDebut,
+                $uneLigne->dateFin,
+                $uneLigne->terminee,
+                $uneLigne->idUtilisateur
+            );
+
+            $lesPointsDeTrace = self::getLesPointsDeTrace($uneTrace->getId());
+            $uneTrace->setLesPointsDeTrace($lesPointsDeTrace);
+            $lesTraces[] = $uneTrace;
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+        return $lesTraces;
+    }
 } // fin de la classe DAO
 
 // ATTENTION : on ne met pas de balise de fin de script pour ne pas prendre le risque
