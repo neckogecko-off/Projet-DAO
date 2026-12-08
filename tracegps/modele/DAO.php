@@ -338,6 +338,35 @@ class DAO
     }
     
 
+    public function getLesUtilisateursAutorises($idUtilisateur) {
+        $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
+        $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorise from tracegps_autorisations where idAutorisant = :idUtilisateur)";
+        $txt_req .= " order by pseudo";
+
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idUtilisateur", $idUtilisateur, PDO::PARAM_INT);
+        $req->execute();
+        $lesUtilisateurs = array();
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        while ($uneLigne) {
+            $uneDateDerniereTrace = $uneLigne->dateDerniereTrace ?? "";
+            $lesUtilisateurs[] = new Utilisateur(
+                $uneLigne->id,
+                $uneLigne->pseudo,
+                $uneLigne->mdp,
+                $uneLigne->adrMail,
+                $uneLigne->numTel,
+                $uneLigne->niveau,
+                $uneLigne->dateCreation,
+                $uneLigne->nbTraces,
+                $uneDateDerniereTrace
+            );
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+        return $lesUtilisateurs;
+    }
+
 
 
     // --------------------------------------------------------------------------------------
