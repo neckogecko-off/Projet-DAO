@@ -390,6 +390,21 @@ class DAO
         return $resultat;
     }
 
+
+    public function supprimerUneAutorisation(int $idAutorisant, int $idAutorise) {
+        if (! $this->autoriseAConsulter($idAutorisant, $idAutorise)) {
+            return false;
+        }
+        $txt_req = "delete from tracegps_autorisations where idAutorisant = :idAutorisant and idAutorise = :idAutorise";
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
+        $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        $resultat = $req->execute();
+        $req->closeCursor();
+        return $resultat;
+    }
+
+
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 2
     // --------------------------------------------------------------------------------------
