@@ -297,7 +297,7 @@ class DAO
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 1
     // --------------------------------------------------------------------------------------
-    public function existeAdrMailUtilisateur($adrMail)
+    public function existeAdrMailUtilisateur(string $adrMail)
     {
         $txt_req = "Select count(*) from tracegps_utilisateurs where adrMail = :adrMail";
         $req = $this->cnx->prepare($txt_req);
@@ -308,8 +308,7 @@ class DAO
         return $nbReponses > 0;
     }
 
-    public function getLesUtilisateursAutorisant($idUtilisateur)
-    {
+    public function getLesUtilisateursAutorisant(int $idUtilisateur) {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorisant from tracegps_autorisations where idAutorise = :idUtilisateur)";
         $txt_req .= " order by pseudo";
@@ -338,8 +337,7 @@ class DAO
         return $lesUtilisateurs;
     }
 
-    public function getLesUtilisateursAutorises($idUtilisateur)
-    {
+    public function getLesUtilisateursAutorises(int $idUtilisateur) {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorise from tracegps_autorisations where idAutorisant = :idUtilisateur)";
         $txt_req .= " order by pseudo";
@@ -368,6 +366,43 @@ class DAO
         return $lesUtilisateurs;
     }
 
+    public function autoriseAConsulter(int $idAutorisant, int $idAutorise) {
+        $txt_req = "Select count(*) from tracegps_autorisations where idAutorisant = :idAutorisant and idAutorise = :idAutorise";
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
+        $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        $req->execute();
+        $nbReponses = $req->fetchColumn(0);
+        $req->closeCursor();
+        return $nbReponses > 0;
+    }
+
+    public function creerUneAutorisation(int $idAutorisant, int $idAutorise) {
+        if ($this->autoriseAConsulter($idAutorisant, $idAutorise)) {
+            return false;
+        }
+        $txt_req = "insert into tracegps_autorisations (idAutorisant, idAutorise) values (:idAutorisant, :idAutorise)";
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
+        $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        $resultat = $req->execute();
+        $req->closeCursor();
+        return $resultat;
+    }
+
+
+    public function supprimerUneAutorisation(int $idAutorisant, int $idAutorise) {
+        if (! $this->autoriseAConsulter($idAutorisant, $idAutorise)) {
+            return false;
+        }
+        $txt_req = "delete from tracegps_autorisations where idAutorisant = :idAutorisant and idAutorise = :idAutorise";
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
+        $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        $resultat = $req->execute();
+        $req->closeCursor();
+        return $resultat;
+    }
 
 
     // --------------------------------------------------------------------------------------
