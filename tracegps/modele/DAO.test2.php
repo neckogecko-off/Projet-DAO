@@ -18,23 +18,38 @@
 ?>
 <!DOCTYPE html>
 <html>
+
 <head>
 	<meta charset="utf-8">
 	<title>Test de la classe DAO</title>
-	<style type="text/css">body {font-family: Arial, Helvetica, sans-serif; font-size: small;}</style>
+	<style type="text/css">
+		body {
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: small;
+		}
+	</style>
 </head>
+
 <body>
 
-<?php
-// connexion du serveur web à la base MySQL
-include_once ('DAO.php');
-$dao = new DAO();
+	<?php
+	// connexion du serveur web à la base MySQL
+	include_once('DAO.php');
+	$dao = new DAO();
 
 
-// test de la méthode xxxxxxxxxxxxxxxxxxxxxxxxxxx ----------------------------------------------------------
-// modifié par xxxxxxxxxxxxxxxxx le xxxxxxxxxx
-echo "<h3>Test de xxxxxxxxxxxxxxxxx : </h3>";
-// A CONTINUER .........
+	// test de la méthode getLesPointsDeTrace ----------------------------------------------------------
+	// modifié par Typhaine Guiheux le 08/12/2026
+	// modifié par dP le 13/8/2021 
+	echo "<h3>Test de getLesPointsDeTrace : </h3>";
+	$lesPoints = $dao->getLesPointsDeTrace(1);
+	$nbPoints = sizeof($lesPoints);
+	echo "<p>Nombre de points de la trace 1 : " . $nbPoints . "</p>";
+	// affichage des points 
+	foreach ($lesPoints as $unPoint) {
+		echo ($unPoint->toString());
+		echo ('<br>');
+	}
 
 
 
@@ -43,9 +58,10 @@ echo "<h3>Test de xxxxxxxxxxxxxxxxx : </h3>";
 
 
 
-// ferme la connexion à MySQL :
-unset($dao);
-?>
+	// ferme la connexion à MySQL :
+	unset($dao);
+	?>
 
 </body>
+
 </html>
