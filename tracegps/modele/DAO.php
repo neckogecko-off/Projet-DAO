@@ -44,14 +44,14 @@
 // creerUnPointDeTrace(PointDeTrace $unPointDeTrace)
 
 // certaines méthodes nécessitent les classes suivantes :
-include_once ('Utilisateur.php');
-include_once ('Trace.php');
-include_once ('PointDeTrace.php');
-include_once ('Point.php');
-include_once ('Outils.php');
+include_once('Utilisateur.php');
+include_once('Trace.php');
+include_once('PointDeTrace.php');
+include_once('Point.php');
+include_once('Outils.php');
 
 // inclusion des paramètres de l'application
-include_once ('parametres.php');
+include_once('parametres.php');
 
 // début de la classe DAO (Data Access Object)
 class DAO
@@ -60,15 +60,15 @@ class DAO
     // ---------------------------------- Membres privés de la classe ---------------------------------------
     // ------------------------------------------------------------------------------------------------------
 
-    private $cnx;				// la connexion à la base de données
+    private $cnx;                // la connexion à la base de données
 
     // ------------------------------------------------------------------------------------------------------
     // ---------------------------------- Constructeur et destructeur ---------------------------------------
     // ------------------------------------------------------------------------------------------------------
-    public function __construct() {
+    public function __construct()
+    {
         global $PARAM_HOTE, $PARAM_PORT, $PARAM_BDD, $PARAM_USER, $PARAM_PWD;
-        try
-        {	// charset utf8mb4 précisé dans le DSN : plus besoin de mb_convert_encoding
+        try {    // charset utf8mb4 précisé dans le DSN : plus besoin de mb_convert_encoding
             $this->cnx = new PDO(
                 "mysql:host=" . $PARAM_HOTE . ";port=" . $PARAM_PORT . ";dbname=" . $PARAM_BDD . ";charset=utf8mb4",
                 $PARAM_USER,
@@ -79,15 +79,16 @@ class DAO
             return true;
         }
         // le constructeur de PDO lève une \PDOException (et non une \Exception générique)
-        catch (PDOException $ex)
-        {	echo ("Echec de la connexion a la base de donnees <br>");
+        catch (PDOException $ex) {
+            echo ("Echec de la connexion a la base de donnees <br>");
             echo ("Erreur numero : " . $ex->getCode() . "<br />" . "Description : " . $ex->getMessage() . "<br>");
             echo ("PARAM_HOTE = " . $PARAM_HOTE);
             return false;
         }
     }
 
-    public function __destruct() {
+    public function __destruct()
+    {
         // ferme la connexion à MySQL :
         unset($this->cnx);
     }
@@ -103,7 +104,8 @@ class DAO
     // modifié par dP : migration SHA1 -> bcrypt (password_verify). bcrypt produisant un hash
     // différent à chaque appel, on ne peut plus filtrer sur le hash dans la requête SQL : on
     // récupère l'utilisateur par son pseudo puis on vérifie le mot de passe en clair reçu.
-    public function getNiveauConnexion($pseudo, $mdpClair) {
+    public function getNiveauConnexion($pseudo, $mdpClair)
+    {
         $txt_req = "Select niveau, mdp from tracegps_utilisateurs where pseudo = :pseudo";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("pseudo", $pseudo, PDO::PARAM_STR);
@@ -119,7 +121,8 @@ class DAO
 
 
     // fournit true si le pseudo $pseudo existe dans la table tracegps_utilisateurs, false sinon
-    public function existePseudoUtilisateur($pseudo) {
+    public function existePseudoUtilisateur($pseudo)
+    {
         $txt_req = "Select count(*) from tracegps_utilisateurs where pseudo = :pseudo";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("pseudo", $pseudo, PDO::PARAM_STR);
@@ -134,7 +137,8 @@ class DAO
     // modifié par dP : la connexion étant ouverte en utf8mb4, les anciens mb_convert_encoding
     // sont devenus inutiles et ont été retirés. Les noms de colonnes/getters sont alignés sur
     // la classe Utilisateur réelle (mdp, getAdrMail, getNumTel, ...)
-    public function getUnUtilisateur($pseudo) {
+    public function getUnUtilisateur($pseudo)
+    {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where pseudo = :pseudo";
         $req = $this->cnx->prepare($txt_req);
@@ -143,20 +147,27 @@ class DAO
         $uneLigne = $req->fetch(PDO::FETCH_OBJ);
         $req->closeCursor();
 
-        if ( ! $uneLigne) {
+        if (! $uneLigne) {
             return null;
         }
         $uneDateDerniereTrace = $uneLigne->dateDerniereTrace ?? "";
         return new Utilisateur(
-            $uneLigne->id, $uneLigne->pseudo, $uneLigne->mdp, $uneLigne->adrMail,
-            $uneLigne->numTel, $uneLigne->niveau, $uneLigne->dateCreation,
-            $uneLigne->nbTraces, $uneDateDerniereTrace
+            $uneLigne->id,
+            $uneLigne->pseudo,
+            $uneLigne->mdp,
+            $uneLigne->adrMail,
+            $uneLigne->numTel,
+            $uneLigne->niveau,
+            $uneLigne->dateCreation,
+            $uneLigne->nbTraces,
+            $uneDateDerniereTrace
         );
     }
 
 
     // fournit la collection de tous les utilisateurs (de niveau 1)
-    public function getTousLesUtilisateurs() {
+    public function getTousLesUtilisateurs()
+    {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where niveau = 1 order by pseudo";
 
@@ -167,9 +178,15 @@ class DAO
         while ($uneLigne) {
             $uneDateDerniereTrace = $uneLigne->dateDerniereTrace ?? "";
             $lesUtilisateurs[] = new Utilisateur(
-                $uneLigne->id, $uneLigne->pseudo, $uneLigne->mdp, $uneLigne->adrMail,
-                $uneLigne->numTel, $uneLigne->niveau, $uneLigne->dateCreation,
-                $uneLigne->nbTraces, $uneDateDerniereTrace
+                $uneLigne->id,
+                $uneLigne->pseudo,
+                $uneLigne->mdp,
+                $uneLigne->adrMail,
+                $uneLigne->numTel,
+                $uneLigne->niveau,
+                $uneLigne->dateCreation,
+                $uneLigne->nbTraces,
+                $uneDateDerniereTrace
             );
             $uneLigne = $req->fetch(PDO::FETCH_OBJ);
         }
@@ -182,7 +199,8 @@ class DAO
     // modifié par dP : l'objet Utilisateur porte toujours un mot de passe DEJA hashé en bcrypt
     // (cf. Utilisateur::$mdp / Utilisateur.test.php qui construit l'objet avec password_hash(...)) :
     // on enregistre donc directement $unUtilisateur->getMdp() sans le re-hasher ici.
-    public function creerUnUtilisateur($unUtilisateur) {
+    public function creerUnUtilisateur($unUtilisateur)
+    {
         if ($this->existePseudoUtilisateur($unUtilisateur->getPseudo())) return false;
 
         $txt_req1 = "insert into tracegps_utilisateurs (pseudo, mdp, adrMail, numTel, niveau, dateCreation)";
@@ -195,7 +213,9 @@ class DAO
         $req1->bindValue("niveau", $unUtilisateur->getNiveau(), PDO::PARAM_INT);
         $req1->bindValue("dateCreation", $unUtilisateur->getDateCreation(), PDO::PARAM_STR);
         $ok = $req1->execute();
-        if ( ! $ok) { return false; }
+        if (! $ok) {
+            return false;
+        }
 
         $unId = $this->cnx->lastInsertId();
         $unUtilisateur->setId($unId);
@@ -206,7 +226,8 @@ class DAO
     // enregistre le nouveau mot de passe $nouveauMdp (EN CLAIR) de l'utilisateur $pseudo,
     // après l'avoir hashé en bcrypt (c'est ici, contrairement à creerUnUtilisateur, que le
     // mot de passe est fourni en clair, donc c'est ici qu'on le hashe)
-    public function modifierMdpUtilisateur($pseudo, $nouveauMdp) {
+    public function modifierMdpUtilisateur($pseudo, $nouveauMdp)
+    {
         $txt_req = "update tracegps_utilisateurs set mdp = :nouveauMdp where pseudo = :pseudo";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("nouveauMdp", password_hash($nouveauMdp, PASSWORD_BCRYPT), PDO::PARAM_STR);
@@ -216,7 +237,8 @@ class DAO
 
 
     // supprime l'utilisateur $pseudo dans la bdd, ainsi que ses traces et ses autorisations
-    public function supprimerUnUtilisateur($pseudo) {
+    public function supprimerUnUtilisateur($pseudo)
+    {
         $unUtilisateur = $this->getUnUtilisateur($pseudo);
         if ($unUtilisateur == null) {
             return false;
@@ -245,16 +267,17 @@ class DAO
 
 
     // envoie un mail à l'utilisateur $pseudo avec son nouveau mot de passe $nouveauMdp (en clair)
-    public function envoyerMdp($pseudo, $nouveauMdp) {
+    public function envoyerMdp($pseudo, $nouveauMdp)
+    {
         global $ADR_MAIL_EMETTEUR;
-        if ( $this->existePseudoUtilisateur($pseudo) == false ) return false;
+        if ($this->existePseudoUtilisateur($pseudo) == false) return false;
 
         $adrMail = $this->getUnUtilisateur($pseudo)->getAdrMail();
 
         $sujet = "Modification de votre mot de passe d'accès au service TraceGPS";
         $message = "Cher(chère) " . $pseudo . "\n\n";
         $message .= "Votre mot de passe d'accès au service service TraceGPS a été modifié.\n\n";
-        $message .= "Votre nouveau mot de passe est : " . $nouveauMdp ;
+        $message .= "Votre nouveau mot de passe est : " . $nouveauMdp;
         return Outils::envoyerMail($adrMail, $sujet, $message, $ADR_MAIL_EMETTEUR);
     }
 
@@ -290,6 +313,39 @@ class DAO
     // --------------------------------------------------------------------------------------
 
 
+    //Fournit la collection des points de la trace indentifiée avec $idTrace
+    //$idTrace : Parametre qui permet d'identifier la trace demandée
+    public function getLesPointsDeTrace($idTrace)
+    {
+
+        $sql = 'SELECT * FROM tracegps_points WHERE idTrace = :id_saisi';
+
+        $req = $this->cnx->prepare($sql);
+
+        $req->bindValue(':id_saisi', $idTrace, PDO::PARAM_INT);
+        $req->execute();
+
+        $lesPointsDeTrace = array();
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        while ($uneLigne) {
+
+            $lesPointsDeTrace[] = new PointDeTrace(
+                $uneLigne->idTrace,
+                $uneLigne->id,
+                $uneLigne->latitude,
+                $uneLigne->longitude,
+                $uneLigne->altitude,
+                $uneLigne->dateHeure,
+                $uneLigne->rythmeCardio,
+                0, //temps cumule est de 0 
+                0, //distance cumule est de 0
+                0 //la vitesse est de 0 
+            );
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+        return $lesPointsDeTrace;
+    }
 
 
     // --------------------------------------------------------------------------------------
