@@ -51,6 +51,21 @@
 		echo ('<br>');
 	}
 
+	// test de la méthode getUneTrace ----------------------------------------------------------
+	// modifié par Typhaine Guiheux le 08/12/2026
+	echo "<h3>Test de getUneTrace : </h3>";
+	$uneTrace = $dao->getUneTrace(2);
+	if ($uneTrace) {
+		echo "<p>La trace 2 existe : <br>" . $uneTrace->toString() . "</p>";
+	} else {
+		echo "<p>La trace 2 n'existe pas !</p>";
+	}
+	$uneTrace = $dao->getUneTrace(100);
+	if ($uneTrace) {
+		echo "<p>La trace 100 existe : <br>" . $uneTrace->toString() . "</p>";
+	} else {
+		echo "<p>La trace 100 n'existe pas !</p>";
+	}
 
 
 
