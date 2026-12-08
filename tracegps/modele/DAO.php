@@ -297,7 +297,8 @@ class DAO
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 1
     // --------------------------------------------------------------------------------------
-    public function existeAdrMailUtilisateur($adrMail) {
+    public function existeAdrMailUtilisateur($adrMail)
+    {
         $txt_req = "Select count(*) from tracegps_utilisateurs where adrMail = :adrMail";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("adrMail", $adrMail, PDO::PARAM_STR);
@@ -307,7 +308,7 @@ class DAO
         return $nbReponses > 0;
     }
 
-    
+
 
 
 
@@ -355,6 +356,36 @@ class DAO
         }
         $req->closeCursor();
         return $lesPointsDeTrace;
+    }
+
+    public function getUneTrace($idTrace)
+    { //Préparation de la requête 
+        $sql = 'SELECT * FROM tracegps_traces WHERE id = :id_saisi';
+
+        $req = $this->cnx->prepare($sql);
+        //Sécurisation de la saisie
+        $req->bindValue(':id_saisi', $idTrace, PDO::PARAM_INT);
+
+        $req->execute(); //éxecution de la requête 
+
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+
+        if ($uneLigne) {
+            $laTrace = new Trace(
+                $uneLigne->id,
+                $uneLigne->dateDebut,
+                $uneLigne->dateFin,
+                $uneLigne->terminee,
+                $uneLigne->idUtilisateur
+            );
+
+            $lesPointsDeTrace = self::getLesPointsDeTrace($laTrace->getId());
+            $laTrace->setLesPointsDeTrace($lesPointsDeTrace);
+
+            return $laTrace;
+        } else {
+            return false;
+        }
     }
 
 
