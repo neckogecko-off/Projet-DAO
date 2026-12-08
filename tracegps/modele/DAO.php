@@ -274,17 +274,7 @@ class DAO
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 1
     // --------------------------------------------------------------------------------------
-    public function existeAdrMailUtilisateur($adrMail) {
-        $txt_req = "Select count(*) from tracegps_utilisateurs where adrMail = :adrMail";
-        $req = $this->cnx->prepare($txt_req);
-        $req->bindValue("adrMail", $adrMail, PDO::PARAM_STR);
-        $req->execute();
-        $nbReponses = $req->fetchColumn(0);
-        $req->closeCursor();
-        return $nbReponses > 0;
-    }
 
-    
 
 
 
