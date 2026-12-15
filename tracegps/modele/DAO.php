@@ -337,12 +337,13 @@ class DAO
         $req->closeCursor();
         return $lesUtilisateurs;
     }
-   
+
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 2
     // --------------------------------------------------------------------------------------
 
-     public function getLesUtilisateursAutorises(int $idUtilisateur) {
+    public function getLesUtilisateursAutorises(int $idUtilisateur)
+    {
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorise from tracegps_autorisations where idAutorisant = :idUtilisateur)";
         $txt_req .= " order by pseudo";
@@ -520,10 +521,47 @@ class DAO
         return $lesTraces;
     }
 
+    //Fournit toutes les traces d'un utilisateur
+    //$idUtilisateur : Parametre qui permet d'identifier l'utilisateur demandée
     public function getLesTraces($idUtilisateur)
     {
         //Préparation de la requête 
         $sql = 'SELECT * FROM tracegps_traces WHERE idUtilisateur = :id_saisi';
+
+        $req = $this->cnx->prepare($sql);
+        //Sécurisation de la saisie
+        $req->bindValue(':id_saisi', $idUtilisateur, PDO::PARAM_INT);
+
+        $req->execute(); //éxecution de la requête 
+
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+
+        $lesTraces = array();
+        while ($uneLigne) {
+            $uneTrace = new Trace(
+                $uneLigne->id,
+                $uneLigne->dateDebut,
+                $uneLigne->dateFin,
+                $uneLigne->terminee,
+                $uneLigne->idUtilisateur
+            );
+
+            $lesPointsDeTrace = self::getLesPointsDeTrace($uneTrace->getId());
+            $uneTrace->setLesPointsDeTrace($lesPointsDeTrace);
+            $lesTraces[] = $uneTrace;
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+
+        return $lesTraces;
+    }
+
+    //Fournit toutes les traces que l'utilisateur à le droit de consulter
+    //$idUtilisateur : Parametre qui permet d'identifier l'utilisateur demandée
+    public function getLesTracesAutorisees($idUtilisateur)
+    {
+        //Préparation de la requête 
+        $sql = 'SELECT * FROM tracegps_traces JOIN tracegps_autorisations ON idAutorisant = idUtilisateur where idAutorise = :id_saisi;';
 
         $req = $this->cnx->prepare($sql);
         //Sécurisation de la saisie
