@@ -590,6 +590,42 @@ class DAO
 
         return $lesTraces;
     }
+
+    //Permet de créer dans la base de données une trace 
+    //$uneTrace : la trace à enregistrer
+    public function creerUneTrace($uneTrace)
+    {
+        try {
+
+            //récupération du nombre de trace crée
+            $sql = 'SELECT COUNT(*) AS ID FROM tracegps_traces';
+            $req = $this->cnx->prepare($sql);
+
+            $req->execute(); //éxécution de la requête
+
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ); //Récupération de la requete
+
+            $id = $uneLigne->ID + 1; //L'id que l'on donnera à la trace
+
+            //Préparation de la requête 
+            $sql = 'INSERT INTO tracegps_traces (dateDebut, dateFin, terminee, idUtilisateur) VALUES (:dateDebut, :dateFin, :terminee, :idUtilisateur)';
+
+            $req = $this->cnx->prepare($sql);
+            //Sécurisation de la saisie
+            $req->bindValue(':dateDebut', $uneTrace->getDateHeureDebut(), PDO::PARAM_STR);
+            $req->bindValue(':dateFin', $uneTrace->getDateHeureFin(), PDO::PARAM_STR);
+            $req->bindValue(':terminee', $uneTrace->getTerminee(), PDO::PARAM_INT);
+            $req->bindValue(':idUtilisateur', $uneTrace->getIdUtilisateur(), PDO::PARAM_INT);
+
+            $req->execute(); //éxecution de la requête
+
+            //Mise à jour de la Trace
+            $uneTrace->setId($id);
+            return true;
+        } catch (PDOException $ex) {
+            return false;
+        }
+    }
 } // fin de la classe DAO
 
 // ATTENTION : on ne met pas de balise de fin de script pour ne pas prendre le risque
