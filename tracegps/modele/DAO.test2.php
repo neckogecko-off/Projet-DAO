@@ -131,6 +131,16 @@
 		echo "<p>Echec lors de l'enregistrement de la trace !</p>";
 	}
 
+	// test de la méthode supprimerUneTrace ----------------------------------------------------------
+	// modifié par Typhaine Guiheux le 15/12/2026
+	echo "<h3>Test de supprimerUneTrace : </h3>";
+	$ok = $dao->supprimerUneTrace(22);
+	if ($ok) {
+		echo "<p>Trace bien supprimée !</p>";
+	} else {
+		echo "<p>Echec lors de la suppression de la trace !</p>";
+	}
+
 
 
 	// ferme la connexion à MySQL :
