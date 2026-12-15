@@ -597,16 +597,6 @@ class DAO
     {
         try {
 
-            //récupération du nombre de trace crée
-            $sql = 'SELECT COUNT(*) AS ID FROM tracegps_traces';
-            $req = $this->cnx->prepare($sql);
-
-            $req->execute(); //éxécution de la requête
-
-            $uneLigne = $req->fetch(PDO::FETCH_OBJ); //Récupération de la requete
-
-            $id = $uneLigne->ID + 1; //L'id que l'on donnera à la trace
-
             //Préparation de la requête 
             $sql = 'INSERT INTO tracegps_traces (dateDebut, dateFin, terminee, idUtilisateur) VALUES (:dateDebut, :dateFin, :terminee, :idUtilisateur)';
 
@@ -619,8 +609,10 @@ class DAO
 
             $req->execute(); //éxecution de la requête
 
+            $Id = $this->cnx->lastInsertId();
+
             //Mise à jour de la Trace
-            $uneTrace->setId($id);
+            $uneTrace->setId($Id);
             return true;
         } catch (PDOException $ex) {
             return false;
