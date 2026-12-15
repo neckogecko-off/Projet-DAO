@@ -418,7 +418,7 @@ class DAO
         return $resultat;
     }
 
-// supprime l'autorisation pour l'utilisateur identifié par $idAutorise de consulter les traces de l'utilisateur identifié par $idAutorisant
+    // supprime l'autorisation pour l'utilisateur identifié par $idAutorise de consulter les traces de l'utilisateur identifié par $idAutorisant
     public function supprimerUneAutorisation(int $idAutorisant, int $idAutorise)
     {
         // Vérifie si l'autorisation existe déjà
@@ -639,6 +639,37 @@ class DAO
             return true;
         } catch (PDOException $ex) {
             return false;
+        }
+    }
+
+
+    //Permet de supprimer dans la base de données une trace 
+    //$idTrace : id de la trace a supprimer
+    public function supprimerUneTrace($idTrace)
+    {
+        try {
+
+            //Suppression des points de la Trace 
+            $sql = 'DELETE FROM tracegps_points WHERE idTrace = :id';
+
+            $req = $this->cnx->prepare($sql);
+            //Sécurisation de la saisie
+            $req->bindValue(':id', $idTrace, PDO::PARAM_INT);
+
+            $req->execute(); //éxecution de la requête
+
+            //Suppresion de la trace 
+            //Préparation de la requête 
+            $sql = 'DELETE FROM tracegps_traces WHERE id = :id';
+
+            $req = $this->cnx->prepare($sql);
+            //Sécurisation de la saisie
+            $req->bindValue(':id', $idTrace, PDO::PARAM_INT);
+
+            $req->execute(); //éxecution de la requête
+            return true;
+        } catch (PDOException $ex) {
+            echo $ex;
         }
     }
 } // fin de la classe DAO
