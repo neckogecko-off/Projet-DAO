@@ -297,28 +297,37 @@ class DAO
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 1
     // --------------------------------------------------------------------------------------
+
+    // fournit true si l'adresse mail $adrMail existe dans la table tracegps_utilisateurs, false sinon
     public function existeAdrMailUtilisateur(string $adrMail)
     {
+        // Préparation de la requête
         $txt_req = "Select count(*) from tracegps_utilisateurs where adrMail = :adrMail";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("adrMail", $adrMail, PDO::PARAM_STR);
+        // Exécution de la requête
         $req->execute();
+        // Récupération du nombre de réponses
         $nbReponses = $req->fetchColumn(0);
         $req->closeCursor();
         return $nbReponses > 0;
     }
 
+    // fournit la collection des utilisateurs autorisant l'utilisateur identifié par $idUtilisateur à consulter leurs traces
     public function getLesUtilisateursAutorisant(int $idUtilisateur)
     {
+        // Préparation de la requête
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorisant from tracegps_autorisations where idAutorise = :idUtilisateur)";
         $txt_req .= " order by pseudo";
 
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("idUtilisateur", $idUtilisateur, PDO::PARAM_INT);
+        // Exécution de la requête
         $req->execute();
         $lesUtilisateurs = array();
         $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        // Récupération des utilisateurs autorisant l'utilisateur identifié par $idUtilisateur
         while ($uneLigne) {
             $uneDateDerniereTrace = $uneLigne->dateDerniereTrace ?? "";
             $lesUtilisateurs[] = new Utilisateur(
@@ -342,17 +351,21 @@ class DAO
     // début de la zone attribuée au développeur 2
     // --------------------------------------------------------------------------------------
 
+    // fournit la collection des utilisateurs autorisés par l'utilisateur identifié par $idUtilisateur à consulter leurs traces
     public function getLesUtilisateursAutorises(int $idUtilisateur)
     {
+        // Préparation de la requête
         $txt_req = "Select id, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
         $txt_req .= " from tracegps_vue_utilisateurs where id in (select idAutorise from tracegps_autorisations where idAutorisant = :idUtilisateur)";
         $txt_req .= " order by pseudo";
 
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("idUtilisateur", $idUtilisateur, PDO::PARAM_INT);
+        // Exécution de la requête
         $req->execute();
         $lesUtilisateurs = array();
         $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        // Récupération des utilisateurs autorisant l'utilisateur identifié par $idUtilisateur
         while ($uneLigne) {
             $uneDateDerniereTrace = $uneLigne->dateDerniereTrace ?? "";
             $lesUtilisateurs[] = new Utilisateur(
@@ -372,42 +385,52 @@ class DAO
         return $lesUtilisateurs;
     }
 
+    // fournit true si l'utilisateur identifié par $idAutorise est autorisé à consulter les traces de l'utilisateur identifié par $idAutorisant, false sinon
     public function autoriseAConsulter(int $idAutorisant, int $idAutorise)
     {
+        // Préparation de la requête
         $txt_req = "Select count(*) from tracegps_autorisations where idAutorisant = :idAutorisant and idAutorise = :idAutorise";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
         $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        // Exécution de la requête
         $req->execute();
         $nbReponses = $req->fetchColumn(0);
         $req->closeCursor();
         return $nbReponses > 0;
     }
 
+    // crée une autorisation pour l'utilisateur identifié par $idAutorise de consulter les traces de l'utilisateur identifié par $idAutorisant
     public function creerUneAutorisation(int $idAutorisant, int $idAutorise)
     {
+        // Vérifie si l'autorisation existe déjà
         if ($this->autoriseAConsulter($idAutorisant, $idAutorise)) {
             return false;
         }
+        // Préparation de la requête
         $txt_req = "insert into tracegps_autorisations (idAutorisant, idAutorise) values (:idAutorisant, :idAutorise)";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
         $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        // Exécution de la requête
         $resultat = $req->execute();
         $req->closeCursor();
         return $resultat;
     }
 
-
+// supprime l'autorisation pour l'utilisateur identifié par $idAutorise de consulter les traces de l'utilisateur identifié par $idAutorisant
     public function supprimerUneAutorisation(int $idAutorisant, int $idAutorise)
     {
+        // Vérifie si l'autorisation existe déjà
         if (! $this->autoriseAConsulter($idAutorisant, $idAutorise)) {
             return false;
         }
+        // Préparation de la requête
         $txt_req = "delete from tracegps_autorisations where idAutorisant = :idAutorisant and idAutorise = :idAutorise";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
         $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        // Exécution de la requête
         $resultat = $req->execute();
         $req->closeCursor();
         return $resultat;
